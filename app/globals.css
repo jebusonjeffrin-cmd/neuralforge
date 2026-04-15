@@ -2,26 +2,139 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── CSS Custom Properties ─────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-bg:      #080A08;
+  --color-green:   #00FF6A;
+  --color-display: #F0F4F0;
+  --color-body:    #7A8C7A;
+  --color-muted:   #4A5A4A;
+  --grid-opacity:  0.03;
+  --rule-opacity:  0.06;
+  --nav-height:    72px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Reset + Base ───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis overrides */
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-body);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: none;
+  overflow-x: hidden;
+  position: relative;
 }
 
+/* ── Noise grain overlay ────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── Orthographic grid background ──────────────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,255,106,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,106,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Typography ─────────────────────────────────────────────── */
+h1, h2, h3, h4 {
+  color: var(--color-display);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar         { width: 3px; }
+::-webkit-scrollbar-track   { background: var(--color-bg); }
+::-webkit-scrollbar-thumb   { background: rgba(0,255,106,0.25); border-radius: 2px; }
+
+/* ── Selection ──────────────────────────────────────────────── */
+::selection {
+  background: rgba(0,255,106,0.15);
+  color: #00FF6A;
+}
+
+/* ── Utility classes ────────────────────────────────────────── */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .text-display { color: var(--color-display); }
+  .text-body    { color: var(--color-body); }
+  .text-accent  { color: var(--color-green); }
+  .text-muted   { color: var(--color-muted); }
+
+  .font-italic-serif {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-style: italic;
+  }
+
+  .eyebrow {
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+
+  .mono-stat {
+    font-family: var(--font-jetbrains), Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(0,255,106,0.7);
+  }
+
+  .container-px {
+    padding-left: clamp(20px, 5vw, 80px);
+    padding-right: clamp(20px, 5vw, 80px);
+  }
+
+  .section-py {
+    padding-top: clamp(80px, 10vw, 120px);
+    padding-bottom: clamp(80px, 10vw, 120px);
+  }
+
+  /* horizontal rule green */
+  .hr-green {
+    border: none;
+    height: 1px;
+    background: rgba(0,255,106,0.06);
+    width: 100%;
+  }
+
+  /* scaleX origin left for reveal animation */
+  .origin-left { transform-origin: left center; }
+
+  /* cursor:none on interactive elements so custom cursor shows */
+  a, button, [role="button"] { cursor: none; }
+}
+
+/* ── Framer Motion reduced-motion overrides ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
